@@ -8,15 +8,14 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.5</version>
+        <version>3.5.6</version>
         <relativePath/>
     </parent>
 
-    <groupId>com.arian</groupId>
-    <artifactId>order-service</artifactId>
+    <artifactId>order-notification-system</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>order-service</name>
-    <description>Order Service Microservice</description>
+    <name>order-notification-service</name>
+    <description>Order notification Service Microservice</description>
 
     <properties>
         <java.version>17</java.version>
