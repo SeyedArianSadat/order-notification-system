@@ -16,5 +16,18 @@ spring:
         spring.json.value.default.type: com.arian.notificationservice.event.OrderCreatedEvent
         spring.json.use.type.headers: false
 
+  mail:
+    host: localhost
+    port: 1025
+    username:
+    password:
+
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
 server:
   port: 8082
