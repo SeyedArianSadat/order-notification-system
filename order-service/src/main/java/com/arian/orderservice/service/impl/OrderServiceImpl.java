@@ -85,6 +85,10 @@ public class OrderServiceImpl implements OrderService {
         CustomerOrder order = repository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Order not found with id: " + id));
+
+        repository.delete(order);
+
+        log.info("Order {} deleted successfully.", id);
     }
 }
 

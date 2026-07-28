@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,6 +32,7 @@ public class OrderController {
     @ApiResponse(responseCode = "201", description = "Order Created Successfully")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public OrderResponse createOrder(
             @Valid @RequestBody CreateOrderRequest request) {
 
@@ -44,6 +46,7 @@ public class OrderController {
     @ApiResponse(responseCode = "200", description = "Orders Retrieved Successfully")
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public List<OrderResponse> getAllOrders() {
 
         return orderService.getAllOrders();
@@ -57,6 +60,7 @@ public class OrderController {
     @ApiResponse(responseCode = "404", description = "Order Not Found")
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public OrderResponse getOrderById(
             @PathVariable Long id) {
 
@@ -71,6 +75,7 @@ public class OrderController {
     @ApiResponse(responseCode = "404", description = "Order Not Found")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteOrder(
             @PathVariable Long id) {
 
