@@ -1,6 +1,8 @@
 package com.arian.orderservice.repository;
 
 import com.arian.orderservice.model.CustomerOrder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -9,4 +11,9 @@ import java.util.Optional;
 
 @Repository
 public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Long> {
+
+    Page<CustomerOrder> findByCustomerNameContainingIgnoreCase(
+            String customerName,
+            Pageable pageable
+    );
 }

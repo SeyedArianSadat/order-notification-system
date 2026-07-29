@@ -2,12 +2,15 @@ package com.arian.orderservice.controller;
 
 import com.arian.orderservice.dto.CreateOrderRequest;
 import com.arian.orderservice.dto.OrderResponse;
+import com.arian.orderservice.dto.UpdateOrderRequest;
 import com.arian.orderservice.service.interfaces.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +43,22 @@ public class OrderController {
     }
 
     @Operation(
+            summary = "Update Order",
+            description = "Updates an existing order."
+    )
+    @ApiResponse(responseCode = "200", description = "Order Updated Successfully")
+    @ApiResponse(responseCode = "404", description = "Order Not Found")
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public OrderResponse updateOrder(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderRequest request) {
+
+        return orderService.updateOrder(id, request);
+    }
+
+    @Operation(
             summary = "Get All Orders",
             description = "Returns all customer orders."
     )
@@ -47,9 +66,12 @@ public class OrderController {
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
-    public List<OrderResponse> getAllOrders() {
+    public Page<OrderResponse> getOrders(
+            @RequestParam(required = false) String customerName,
+            Pageable pageable
+    ) {
 
-        return orderService.getAllOrders();
+        return orderService.getOrders(customerName, pageable);
     }
 
     @Operation(

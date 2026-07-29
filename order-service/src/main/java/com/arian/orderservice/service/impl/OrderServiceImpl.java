@@ -2,7 +2,9 @@ package com.arian.orderservice.service.impl;
 
 import com.arian.orderservice.dto.CreateOrderRequest;
 import com.arian.orderservice.dto.OrderResponse;
+import com.arian.orderservice.dto.UpdateOrderRequest;
 import com.arian.orderservice.event.OrderCreatedEvent;
+import com.arian.orderservice.event.OrderUpdatedEvent;
 import com.arian.orderservice.exception.ResourceNotFoundException;
 import com.arian.orderservice.mapper.CustomerOrderMapper;
 import com.arian.orderservice.model.CustomerOrder;
@@ -10,6 +12,8 @@ import com.arian.orderservice.producer.OrderProducer;
 import com.arian.orderservice.repository.CustomerOrderRepository;
 import com.arian.orderservice.service.interfaces.OrderService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,15 +57,57 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
+
+        log.info("Updating order with id {}", id);
+
+        CustomerOrder order = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found with id: " + id));
+
+        order.setCustomerName(request.getCustomerName());
+        order.setProductName(request.getProductName());
+        order.setQuantity(request.getQuantity());
+        order.setPrice(request.getPrice());
+
+        CustomerOrder updatedOrder = repository.save(order);
+
+        OrderUpdatedEvent event = OrderUpdatedEvent.builder()
+                .orderId(updatedOrder.getOrderId())
+                .customerName(updatedOrder.getCustomerName())
+                .productName(updatedOrder.getProductName())
+                .quantity(updatedOrder.getQuantity())
+                .price(updatedOrder.getPrice())
+                .build();
+
+        orderProducer.sendOrderUpdatedEvent(event);
+
+        log.info("Kafka update event sent for order {}", updatedOrder.getOrderId());
+
+        return mapper.toResponse(updatedOrder);
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public List<OrderResponse> getAllOrders() {
+    public Page<OrderResponse> getOrders(
+            String customerName,
+            Pageable pageable) {
 
-        log.info("Fetching all orders.");
+        log.info("Fetching orders. customerName={}, page={}, size={}",
+                customerName,
+                pageable.getPageNumber(),
+                pageable.getPageSize());
 
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        if (customerName != null && !customerName.isBlank()) {
+
+            return repository
+                    .findByCustomerNameContainingIgnoreCase(customerName, pageable)
+                    .map(mapper::toResponse);
+        }
+
+        return repository
+                .findAll(pageable)
+                .map(mapper::toResponse);
     }
 
     @Transactional(readOnly = true)

@@ -20,8 +20,13 @@ public class RefreshTokenService {
 
     public RefreshToken createRefreshToken(User user) {
 
-        repository.findByUserId(user.getId())
-                .ifPresent(repository::delete);
+        System.out.println("Deleting refresh token for user: " + user.getId());
+
+        repository.deleteByUserId(user.getId());
+
+        repository.flush();
+
+        System.out.println("Delete finished");
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .token(UUID.randomUUID().toString())
